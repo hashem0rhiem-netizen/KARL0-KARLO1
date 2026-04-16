@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KARLO STORE | المتجر الرسمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0046ff; --success: #25d366; --danger: #ff4d4d; --glow: #ffffff; }
+        
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            /* خلفية الصورة من بنترست */
+            background-image: url('https://i.pinimg.com/736x/80/f7/78/80f77839359e865f376999b703e2c608.jpg');
+            background-attachment: fixed; /* الخلفية ثابتة */
+            background-size: cover; /* تغطي الشاشة بالكامل */
+            background-position: center; /* تتوسط الشاشة */
+            color: white; 
+            margin: 0; 
+            background-color: #000; /* لون احتياطي */
+        }
+
+        /* طبقة شفافة فوق الخلفية */
+        .overlay { background: rgba(0, 0, 0, 0.9); min-height: 100vh; padding-bottom: 80px; }
+        
+        .hero-title { text-align: center; padding: 50px 10px; font-size: 50px; font-weight: 900; color: var(--primary); text-shadow: 2px 2px 0px var(--glow), 0 0 20px var(--primary); animation: pulseGlow 1.5s infinite alternate; }
+        @keyframes pulseGlow { from { transform: scale(1); } to { transform: scale(1.03); } }
+        
+        .nav-scroll, .admin-tabs { display: flex; justify-content: center; background: rgba(5, 10, 25, 0.95); padding: 15px; gap: 10px; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--primary); }
+        .tab-btn { background: #000; border: 1px solid #333; color: #fff; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Cairo'; }
+        .tab-btn.active { background: var(--primary); border-color: #fff; }
+
+        .section { display: none; padding: 20px; max-width: 1000px; margin: auto; }
+        .section.active { display: block; }
+
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .cat-card { background: rgba(0, 15, 40, 0.9); border: 2px solid var(--primary); border-radius: 12px; padding: 25px; text-align: center; cursor: pointer; font-weight: 900; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+        .card { background: rgba(0, 0, 0, 0.8); border: 1px solid #222; border-radius: 15px; padding: 12px; text-align: center; border-bottom: 3px solid var(--primary); position: relative; }
+        .card img { width: 100%; height: 130px; border-radius: 10px; object-fit: cover; }
+        
+        .btn-buy { background: var(--success); color: #fff; border: none; padding: 10px; width: 100%; border-radius: 8px; margin-top: 10px; cursor: pointer; font-weight: bold; font-family: 'Cairo'; }
+        
+        .order-box { background: rgba(10, 10, 10, 0.9); border: 1px solid #333; padding: 15px; margin-bottom: 10px; border-radius: 10px; border-right: 5px solid var(--primary); }
+        .order-box.done { border-right-color: var(--success); opacity: 0.8; }
+        .badge { background: var(--primary); padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+
+        .floating-add { position: fixed; bottom: 80px; right: 20px; background: var(--success); width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px var(--success); cursor: pointer; z-index: 100; text-decoration: none; color: white; font-size: 12px; text-align: center; font-weight: bold; }
+        .admin-lock { position: fixed; bottom: 20px; left: 20px; width: 45px; height: 45px; background: rgba(0,0,0,0.8); border: 1px solid #444; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 2000; }
+        
+        input, select { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid #333; color: white; border-radius: 8px; font-family: 'Cairo'; }
+        .status-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 4000; display: none; justify-content: center; align-items: center; text-align: center; flex-direction: column; }
+    </style>
+</head>
+<body>
+
+<div id="statusScreen" class="status-overlay">
+    <div style="background:#050505; padding:30px; border-radius:20px; border:2px solid var(--primary);">
+        <h2 id="statusMsg">جاري التحقق من التحويل...</h2>
+        <div id="loader" style="font-size: 50px; margin: 20px 0;">⏳</div>
+        <p style="color:#888;">يمكنك إغلاق الموقع والعودة لاحقاً للتأكد</p>
+        <button onclick="closeStatus()" class="btn-buy" style="background:var(--primary)">حسناً</button>
+    </div>
+</div>
+
+<div class="overlay">
+    <div class="hero-title">KARLO STORE</div>
+
+    <div class="nav-scroll">
+        <button class="tab-btn active" onclick="showTab('ship-sec', this)">⚡ الشحن</button>
+        <button class="tab-btn" onclick="showTab('acc-sec', this)">👤 الحسابات</button>
+    </div>
+
+    <div id="ship-sec" class="section active">
+        <div id="ship-cats"><h3>🎮 أقسام الشحن:</h3><div class="category-grid" id="shipCatsGrid"></div></div>
+        <div id="ship-items" style="display:none;"><button onclick="back('ship')" style="color:var(--primary); background:none; border:1px solid var(--primary); padding:5px 15px; cursor:pointer; border-radius:8px; margin-bottom:15px;">⬅ عودة</button><div class="grid" id="shipGrid"></div></div>
+    </div>
+
+    <div id="acc-sec" class="section">
+        <a href="https://wa.me/+218934551020?text=اريد نشر" class="floating-add">أريد<br>نشر</a>
+        <div id="acc-cats"><h3>🛒 حسابات للبيع:</h3><div class="category-grid" id="accCatsGrid"></div></div>
+        <div id="acc-items" style="display:none;"><button onclick="back('acc')" style="color:var(--primary); background:none; border:1px solid var(--primary); padding:5px 15px; cursor:pointer; border-radius:8px; margin-bottom:15px;">⬅ عودة</button><div class="grid" id="accGrid"></div></div>
+    </div>
+
+    <div id="admin-sec" class="section">
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <button class="tab-btn active" id="btnActive" onclick="toggleOrders('pending')">طلبات نشطة</button>
+            <button class="tab-btn" id="btnDone" onclick="toggleOrders('done')">طلبات منتهية</button>
+        </div>
+        
+        <div id="ordersContainer"></div>
+
+        <hr style="border:1px solid #222; margin:30px 0;">
+        <div style="background:#050505; padding:15px; border-radius:10px; border:1px solid var(--primary);">
+            <h4>➕ إضافة منتج جديد</h4>
+            <input type="text" id="gName" placeholder="اسم اللعبة">
+            <input type="text" id="iName" placeholder="وصف العرض">
+            <input type="number" id="iPrice" placeholder="السعر">
+            <select id="iType"><option value="game">شحن</option><option value="acc">حسابات</option></select>
+            <input type="file" id="iImg" accept="image/*">
+            <button class="btn-buy" style="background:var(--primary)" onclick="upload()">نشر في المتجر ✅</button>
+        </div>
+    </div>
+
+    <div class="admin-lock" onclick="enterAdmin()">🔐</div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyD2O2FyQLZ-fUmO0ioQreTEiROljKiEZk0", authDomain: "karlo-stor-2e7f5.firebaseapp.com", projectId: "karlo-stor-2e7f5" };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let items = [];
+    let currentAdminTab = 'pending';
+
+    onSnapshot(collection(db, "items"), (snap) => {
+        items = [];
+        const sCats = new Set(), aCats = new Set();
+        snap.forEach(d => {
+            const i = {id:d.id, ...d.data()}; items.push(i);
+            if(i.type==='game') sCats.add(i.game); else aCats.add(i.game);
+        });
+        renderCats('shipCatsGrid', Array.from(sCats), 'ship');
+        renderCats('accCatsGrid', Array.from(aCats), 'acc');
+    });
+
+    onSnapshot(collection(db, "orders"), (snap) => { renderOrders(snap); });
+
+    function renderOrders(snap) {
+        const container = document.getElementById('ordersContainer');
+        container.innerHTML = "";
+        snap.forEach(d => {
+            const o = d.data();
+            if(o.status === currentAdminTab) {
+                container.innerHTML += `
+                <div class="order-box ${o.status}">
+                    <span class="badge">${o.game}</span>
+                    <p>📦 <b>العرض:</b> ${o.name} (الكمية: ${o.amount})</p>
+                    <p>🆔 <b>ID اللاعب:</b> <span style="color:yellow">${o.playerID}</span></p>
+                    <p>📱 <b>رقم المحول:</b> ${o.phone}</p>
+                    <p>💰 <b>الإجمالي:</b> ${o.totalPrice} د.ل</p>
+                    ${o.status === 'pending' ? `<button class="btn-buy" onclick="approveOrder('${d.id}')">تم الشحن وإرسال إشعار ✅</button>` : `<small>تم الانتهاء ✅</small>`}
+                    <button onclick="delOrder('${d.id}')" style="background:none; border:none; color:red; cursor:pointer; float:left;">حذف</button>
+                </div>`;
+            }
+        });
+    }
+
+    window.toggleOrders = (status) => {
+        currentAdminTab = status;
+        document.getElementById('btnActive').classList.toggle('active', status==='pending');
+        document.getElementById('btnDone').classList.toggle('active', status==='done');
+        location.reload(); 
+    };
+
+    window.approveOrder = async (id) => { if(confirm("تأكيد شحن الطلب؟")) await updateDoc(doc(db, "orders", id), { status: 'done' }); };
+    window.delOrder = async (id) => { if(confirm("حذف السجل؟")) await deleteDoc(doc(db, "orders", id)); };
+
+    window.startShip = async (game, name, price) => {
+        const qty = prompt(`كم قطعة تريد؟ (السعر: ${price} د.ل)`);
+        if(!qty || isNaN(qty)) return;
+        const total = qty * price;
+        if(!confirm(`القيمة الإجمالية: ${total} د.ل. موافق؟`)) return;
+        const playerID = prompt("أدخل الـ ID الخاص بك:");
+        if(!playerID) return;
+        alert(`حول ${total} د.ل إلى:\nمدار: 0934551020\nليبيانا: 0922131336\nبايننس: 1138421583`);
+        const phone = prompt("أدخل الرقم الذي حولت منه القيمة:");
+        if(!phone) return;
+        const docRef = await addDoc(collection(db, "orders"), {
+            game, name, amount: qty, playerID, phone, totalPrice: total, status: 'pending', userToken: Math.random().toString(36).substr(2, 9)
+        });
+        localStorage.setItem('my_last_order', docRef.id);
+        checkStatus();
+    };
+
+    function checkStatus() {
+        const orderID = localStorage.getItem('my_last_order');
+        if(orderID) {
+            onSnapshot(doc(db, "orders", orderID), (d) => {
+                if(d.exists()) {
+                    const o = d.data();
+                    const screen = document.getElementById('statusScreen');
+                    screen.style.display = 'flex';
+                    if(o.status === 'done') {
+                        document.getElementById('statusMsg').innerHTML = "تم الشحن بنجاح! ✅";
+                        document.getElementById('loader').innerHTML = "✔️";
+                    }
+                }
+            });
+        }
+    }
+    checkStatus();
+
+    window.upload = async () => {
+        const g = document.getElementById('gName').value;
+        const n = document.getElementById('iName').value;
+        const p = document.getElementById('iPrice').value;
+        const t = document.getElementById('iType').value;
+        const f = document.getElementById('iImg').files[0];
+        if(!g || !f) return alert("يرجى ملء البيانات");
+        const r = new FileReader(); r.readAsDataURL(f);
+        r.onload = async () => {
+            await addDoc(collection(db, "items"), { game:g, name:n, price:p, type:t, img:r.result });
+            alert("تمت الإضافة!");
+        };
+    };
+
+    window.openG = (g, m) => {
+        document.getElementById(m+'-cats').style.display = "none";
+        document.getElementById(m+'-items').style.display = "block";
+        const gr = document.getElementById(m==='ship'?'shipGrid':'accGrid'); gr.innerHTML = "";
+        items.filter(i => i.game===g && i.type===(m==='ship'?'game':'acc')).forEach(i => {
+            if(m==='ship') {
+                gr.innerHTML += `<div class="card"><img src="${i.img}"><h4>${i.name}</h4><b>${i.price} د.ل</b><button class="btn-buy" onclick="startShip('${i.game}','${i.name}',${i.price})">شراء ⚡</button></div>`;
+            } else {
+                gr.innerHTML += `<div class="card"><img src="${i.img}"><h4>${i.name}</h4><b>${i.price} د.ل</b><button class="btn-buy" onclick="window.open('https://wa.me/+218934551020?text=أريد شراء حساب ID: ${i.id}')">شراء 🛒</button></div>`;
+            }
+        });
+    };
+</script>
+
+<script>
+    function showTab(id, b) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(b) b.classList.add('active');
+    }
+    function enterAdmin() {
+        if(prompt("رمز الدخول:") === 'KARL-STORE-2026-ULTRA99') showTab('admin-sec');
+    }
+    function closeStatus() { document.getElementById('statusScreen').style.display='none'; }
+    window.back = (m) => { document.getElementById(m+'-items').style.display="none"; document.getElementById(m+'-cats').style.display="block"; };
+</script>
+</body>
+</html>
